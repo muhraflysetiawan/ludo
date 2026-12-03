@@ -1,0 +1,175 @@
+:root {
+  --bg-dark: #252525;
+  --bg-card: #1e1e1e;
+  --bg-elevated: #2f2f2f;
+  --text-white: #FFFFFF;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-white);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Container papan p5.js agar selalu persegi & rapi */
+#board-wrapper {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.12);
+  background-color: #FFFFFF;
+}
+
+#board-wrapper canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Dadu Visual Besar & Berubah Warna Sesuai Giliran */
+.dice-box {
+  width: 136px;
+  height: 136px;
+  background-color: #E53935;
+  border-radius: 26px;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.5),
+    inset 0 -7px 0 rgba(0, 0, 0, 0.22),
+    inset 0 4px 8px rgba(255, 255, 255, 0.22);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 20px;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .dice-box {
+    width: 156px;
+    height: 156px;
+    border-radius: 30px;
+    padding: 22px;
+    gap: 12px;
+  }
+}
+
+.dice-box:hover:not(.rolling) {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.dice-box:active:not(.rolling) {
+  transform: scale(0.96);
+}
+
+.dice-box.rolling {
+  animation: diceShake 0.25s infinite linear;
+}
+
+@keyframes diceShake {
+  0% { transform: rotate(0deg) scale(1.05); }
+  25% { transform: rotate(10deg) scale(0.96); }
+  50% { transform: rotate(-10deg) scale(1.06); }
+  75% { transform: rotate(6deg) scale(0.98); }
+  100% { transform: rotate(0deg) scale(1.05); }
+}
+
+.pip {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--pip-color, #FFFFFF);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.1s ease, transform 0.1s ease, background-color 0.25s ease;
+}
+
+.pip.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Dadu Mini di dalam Popup Event */
+.event-dice-box {
+  width: 116px;
+  height: 116px;
+  background-color: #2f2f2f;
+  border-radius: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 -5px 0 rgba(0, 0, 0, 0.25);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 16px;
+  gap: 8px;
+  margin: 0 auto;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.event-dice-box:hover:not(.rolling) {
+  transform: scale(1.04);
+}
+
+.event-dice-box:active:not(.rolling) {
+  transform: scale(0.96);
+}
+
+.event-dice-box.rolling {
+  animation: diceShake 0.22s infinite linear;
+}
+
+.event-spin-badge {
+  width: 132px;
+  height: 132px;
+  border-radius: 26px;
+  border: 3px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  margin: 0 auto;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.event-spin-badge:hover:not(.rolling):not(.locked) {
+  transform: scale(1.04);
+}
+
+.event-spin-badge:active:not(.rolling):not(.locked) {
+  transform: scale(0.96);
+}
+
+.event-spin-badge.rolling {
+  animation: diceShake 0.22s infinite linear;
+}
+
+.event-spin-badge.locked {
+  cursor: default;
+}
+

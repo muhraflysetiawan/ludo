@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo Klasik — 4 Pemain</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- p5.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="flex flex-col min-h-screen justify-center">
+
+  <!-- Konten Utama -->
+  <main class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-center justify-center gap-6">
+
+    <!-- Kolom Kiri/Tengah: Papan p5.js -->
+    <section class="w-full lg:flex-1 flex flex-col items-center justify-center">
+      <div id="board-wrapper"></div>
+    </section>
+
+    <!-- Kolom Kanan: Dadu Besar, Pilihan Bot 4 Warna, & Tombol Aksi -->
+    <aside class="w-full max-w-[640px] lg:w-[360px] flex flex-col gap-4 shrink-0">
+
+      <!-- Kartu Giliran & Dadu Besar -->
+      <div class="rounded-2xl bg-[#1e1e1e] border border-white/15 p-5 shadow-xl flex flex-col items-center text-center">
+        <div class="w-full flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Giliran Saat Ini</span>
+          <span id="turn-badge" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-[#E53935]">
+            Merah
+          </span>
+        </div>
+
+        <!-- Time Progress Giliran -->
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-4">
+          <div id="turn-timer-bar" class="h-full rounded-full transition-[width] duration-100 ease-linear" style="width: 100%; background-color: #E53935;"></div>
+        </div>
+
+        <!-- Visual Dadu Besar -->
+        <div id="dice-visual" class="dice-box my-2" role="button" tabindex="0" aria-label="Kocok Dadu">
+          <span class="pip" data-pip="0"></span>
+          <span class="pip" data-pip="1"></span>
+          <span class="pip" data-pip="2"></span>
+          <span class="pip" data-pip="3"></span>
+          <span class="pip" data-pip="4"></span>
+          <span class="pip" data-pip="5"></span>
+          <span class="pip" data-pip="6"></span>
+          <span class="pip" data-pip="7"></span>
+          <span class="pip" data-pip="8"></span>
+        </div>
+
+        <button id="btn-roll" type="button"
+          class="w-full mt-5 py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-white text-[#252525] hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95 shadow-md">
+          Kocok Dadu
+        </button>
+        
+      </div>
+
+      <!-- Kartu 4 Warna Pemain (Klik untuk Toggle Bot) -->
+      <div class="rounded-2xl bg-[#1e1e1e] border border-white/15 p-4 shadow-xl">
+        <div id="players-list" class="grid grid-cols-4 gap-3">
+          <!-- Diisi oleh JS: hanya 4 kotak warna -->
+        </div>
+      </div>
+
+      <!-- Tombol Aturan Main & Ulangi Game -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btn-rules" type="button"
+          class="py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl bg-[#1e1e1e] hover:bg-[#2f2f2f] text-white border border-white/15 transition active:scale-95">
+          Aturan Main
+        </button>
+        <button id="btn-reset" type="button"
+          class="py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl bg-white hover:bg-neutral-200 text-[#252525] transition active:scale-95">
+          Ulangi Game
+        </button>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Modal Aturan Main -->
+  <div id="modal-rules" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-[#1e1e1e] border border-white/20 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+        <h3 class="text-lg font-extrabold text-white">Aturan Main Ludo Klasik</h3>
+        <button id="btn-close-rules" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-white/85 list-disc pl-5">
+        <li><strong>Urutan Giliran:</strong> Searah jarum jam dimulai dari <span class="text-[#E53935] font-semibold">Merah</span> → <span class="text-[#43A047] font-semibold">Hijau</span> → <span class="text-[#FBC02D] font-semibold">Kuning</span> → <span class="text-[#1E88E5] font-semibold">Biru</span>.</li>
+        <li><strong>Keluar Kandang:</strong> Diperlukan angka dadu <strong>6</strong> untuk mengeluarkan pion dari kandang ke petak start.</li>
+        <li><strong>Bonus Lempar Dadu:</strong> Pemain mendapat giliran tambahan jika mendapat angka <strong>6</strong>, berhasil <strong>memakan pion lawan</strong>, atau berhasil memasukkan pion ke <strong>segitiga finish</strong>.</li>
+        <li><strong>Aturan 3× Angka 6:</strong> Jika mendapat angka 6 tiga kali berturut-turut, giliran langsung hangus.</li>
+        <li><strong>Petak Aman (Bintang):</strong> Terdapat 8 petak aman (4 petak start + 4 petak bintang). Pion di petak aman tidak dapat dimakan.</li>
+        <li><strong>Petak Misteri (?):</strong> Diacak setiap awal game (2 petak per 3 jalur, tidak di petak berwarna). Pion yang mendarat di sana memicu 1 dari 6 event acak!</li>
+        <li><strong>Finish & Menang:</strong> Harus mendapat angka dadu pas untuk masuk ke segitiga tengah. Pemain pertama yang memasukkan keempat pionnya adalah pemenang!</li>
+      </ul>
+      <div class="mt-5 flex justify-end">
+        <button id="btn-close-rules-2" type="button" class="px-4 py-2 rounded-xl bg-white text-[#252525] font-bold text-sm hover:bg-neutral-200 transition">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kemenangan -->
+  <div id="modal-win" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#1e1e1e] border border-white/20 p-6 text-center shadow-2xl">
+      <div id="win-icon" class="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center text-3xl shadow-lg bg-[#E53935]">
+        🏆
+      </div>
+      <h3 class="text-2xl font-extrabold text-white mb-1">Selamat!</h3>
+      <p id="win-message" class="text-sm text-white/80 mb-6">
+        Pemain Merah berhasil memasukkan seluruh pion ke finish!
+      </p>
+      <button id="btn-play-again" type="button" class="w-full py-3 rounded-xl bg-white text-[#252525] font-bold text-base hover:bg-neutral-200 transition active:scale-95">
+        Main Lagi
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Event Misteri (?) -->
+  <div id="modal-event" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#1e1e1e] border border-white/20 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-[#7C3AED] text-white font-extrabold flex items-center justify-center text-base shadow">?</span>
+          <div>
+            <!-- <p class="text-[11px] uppercase tracking-wider text-purple-300 font-semibold">Petak Misteri</p> -->
+            <h3 id="event-title" class="text-base sm:text-lg font-extrabold text-white leading-tight">Event Acak</h3>
+          </div>
+        </div>
+        <span id="event-player-badge" class="px-2.5 py-1 rounded-full text-xs font-bold text-white bg-[#E53935]">
+          Merah
+        </span>
+      </div>
+
+      <div id="event-body" class="space-y-4">
+        <!-- Diisi dinamis oleh JS sesuai event 1-6 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Logika Game & p5.js -->
+  <script src="script.js"></script>
+</body>
+</html>
